@@ -111,6 +111,7 @@ The same round-by-round table is also available during the game: scroll down bel
 
 - **Options at setup**, both off by default: *Dobbelt rykker 2 frem, tripel 3*, and *Matchplay* (2 teams only; it turns the double/triple option off).
 - **Race:** the dartboard shows where the numbers are. Red (and the big number) is what the throwing team must hit now, black is done, and a small ring marks what another team needs. The rows below show every team's next target. After 20 you finish on the bull; outer and inner count the same. Tap **Miss** or the number. With the double/triple option there are also `D` and `T` keys.
+- **Order:** player 1 of every team throws, then player 2 of every team. (In Skovhugger a whole team throws before the next.)
 - **Sidste runde** at the top means a team has hit the bull and the others are finishing the round.
 - **Match play:** a black block above a number is a target won by the first team, below it by the second. A thin grey line on both sides is a shared target. **2 op** means two targets ahead. A hit ends the turn, because only the number of darts counts.
 - Undo works as in Skovhugger, one dart at a time.

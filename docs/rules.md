@@ -94,7 +94,7 @@ These are common house rules that the app doesn't handle. Each would need a code
 
 # Rules: Jorden rundt
 
-2–4 teams of 1–4 players. Every player throws three darts per turn. All players of a team throw, then the next team.
+2–4 teams of 1–4 players. Every player throws three darts per turn. Teams alternate: player 1 of every team, then player 2 of every team, and so on. In uneven teams, a team without that player is skipped.
 
 **Race (default)**
 

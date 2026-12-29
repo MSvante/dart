@@ -37,14 +37,17 @@ function validTurn(t) {
 
 // Jorden rundt: darts are 0-3 and who throws next depends on the hits, so the game is replayed to see that it
 // ends exactly with the last turn. Same rules as replay() in ../../index.html.
+// alternate: player 1 of every team throws, then player 2 of every team. Without it a whole team throws before the next.
 // bull: the bull (21) comes after 20. Games from before it was added don't have it and end on 20.
-function rundtFinished({ teams, turns, jump, match, bull }) {
+function rundtFinished({ teams, turns, jump, match, bull, alternate }) {
   const last = bull ? 21 : 20;
   let i = 0;
   const home = teams.map(() => false), pos = teams.map(() => 1);
   const okTurn = t => Array.isArray(t) && t.length >= 1 && t.length <= 3 && t.every(d => isInt(d, 0, jump ? 3 : 1));
-  // every player of every team throws once; false on a missing or impossible turn
-  const round = play => teams.every((t, ti) => t.players.every(() => home[ti] || (okTurn(turns[i]) && play(ti, turns[i++]))));
+  const slots = teams.flatMap((t, ti) => t.players.map((_, pi) => [ti, pi]));
+  if (alternate) slots.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  // every player whose team is not home throws once; false on a missing or impossible turn
+  const round = play => slots.every(([ti]) => home[ti] || (okTurn(turns[i]) && play(ti, turns[i++])));
   if (match) {
     for (let n = 1; n <= last;) {
       let hit = false;
@@ -83,10 +86,10 @@ function cleanGame(g) {
   if (typeof finishedAt !== "string" || isNaN(when) || when > Date.now() + 864e5) return "bad finishedAt";
   const common = { teams: teams.map(t => ({ name: t.name, players: [...t.players] })), turns, finishedAt: when.toISOString() };
   if (g.mode === "rundt") {
-    const match = g.match === true, jump = g.jump === true, bull = g.bull === true;
+    const match = g.match === true, jump = g.jump === true, bull = g.bull === true, alternate = g.alternate === true;
     if (match && (teams.length !== 2 || jump)) return "bad rules";
-    if (!Array.isArray(turns) || !rundtFinished({ teams, turns, jump, match, bull })) return "game not finished";
-    return { mode: "rundt", jump, match, ...(bull && { bull }), ...common };
+    if (!Array.isArray(turns) || !rundtFinished({ teams, turns, jump, match, bull, alternate })) return "game not finished";
+    return { mode: "rundt", jump, match, ...(bull && { bull }), ...(alternate && { alternate }), ...common };
   }
   if (g.mode !== undefined && g.mode !== "skov") return "unknown game";
   const players = teams.reduce((n, t) => n + t.players.length, 0);

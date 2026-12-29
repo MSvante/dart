@@ -288,11 +288,11 @@ Everything above about `ROUNDS`, `order()`, `compute()` and `turnValue()` is Sko
 | Screen | `renderGame()` | `renderRundt()`: `boardSVG()` for the race, `holesHTML()` for match play |
 | Keys | `data-p` / `data-t` | `data-m`, handled by `rundtDart()` |
 | Stats | `stats()` | `rundtStats()`; both build on `people()` (games, wins, streaks, teammates) |
-| Stored game | `{ teams, roundUp, turns, finishedAt }` | `{ mode, jump, match, bull, teams, turns, finishedAt }` |
+| Stored game | `{ teams, roundUp, turns, finishedAt }` | `{ mode, jump, match, bull, alternate, teams, turns, finishedAt }` |
 
 `replay()` returns `T` (position, home, darts per team), `log` (every turn, with the number each dart aimed at), `rounds` or `holes`, `totals`, `top` (winners), `target`, `next` and `finished`.
 
-Targets are 1–20 and then the bull, which is target `21` (`BULL`, shown through `tname()`). **`g.bull` is the rule version:** every new game gets `bull: true`; games from the first hours of Jorden rundt (2026-12-29) don't have it and end on 20. `lastOf(g)` gives the last target, so old games and games in progress keep the rules they were played with. The darts record only counts games with the bull.
+Targets are 1–20 and then the bull, which is target `21` (`BULL`, shown through `tname()`). **`g.bull` is the rule version:** every new game gets `bull: true`; games from the first hours of Jorden rundt (2026-12-29) don't have it and end on 20. `lastOf(g)` gives the last target, so old games and games in progress keep the rules they were played with. The darts record only counts games with the bull. `g.alternate` works the same way for the throwing order (`roundOrder()`): with it teams alternate player by player, without it a whole team throws before the next.
 
 The Worker has its own short copy of these rules in `rundtFinished()`, which only accepts a game that ends exactly with its last turn. **Change both together.** The smoke tests send games played in the app through the real Worker code to catch a mismatch.
 

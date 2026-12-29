@@ -274,7 +274,7 @@
     <div data-for="rundt">
     <h2>Reglerne</h2>
     <dl class="ruleslist">
-      <dt>1–20</dt><dd>Rammer du dit mål, rykker holdet til det næste med det samme, også midt i turen. Makkere deler plads.</dd>
+      <dt>1–20</dt><dd>Rammer du dit mål, rykker holdet til det næste med det samme, også midt i turen. Makkere deler plads, og holdene skiftes: først spiller 1 fra hvert hold, så spiller 2.</dd>
       <dt>Bull</dt><dd>Målet efter 20. Yderste og inderste bull tæller ens, og så er holdet i mål. Runden spilles færdig, og når flere i mål i samme runde, vinder færrest pile i runden.</dd>
       <dt>D · T</dt><dd>Valgfrit: dobbelt rykker 2 frem og tripel 3. Du kan ikke springe over bull.</dd>
       <dt>Match</dt><dd>Valgfrit, 2 hold: alle kaster mod samme mål. Færrest pile vinder målet, lige mange deler det, og rammer ingen, kastes der igen. Alle 21 mål spilles, bull er det sidste.</dd>
@@ -441,6 +441,12 @@ function compute(g = S) {
   return { hist, totals, roundPts, seq, done, last, finished: done >= seq.length };
 }
 
+// Who throws in a Jorden rundt round, as [team, player]. Teams alternate: player 1 of every team, then player 2 of every team.
+// Games from before this was added have no g.alternate: there a whole team throws before the next one.
+function roundOrder(g) {
+  const all = g.teams.flatMap((t, ti) => t.players.map((_, pi) => [ti, pi]));
+  return g.alternate ? all.sort((a, b) => a[1] - b[1] || a[0] - b[0]) : all;
+}
 // Replays a Jorden rundt game. A turn is an array of darts: 0 miss, 1 hit, 2 double, 3 triple (2 and 3 only with g.jump).
 // Who throws next depends on what was hit, so it comes out of the replay instead of order().
 //   race:  a turn is 3 darts, fewer if the team hits the last target. The round is finished, then fewest darts in it wins.
@@ -449,11 +455,12 @@ function compute(g = S) {
 function replay(g, now = []) {
   const T = g.teams.map(() => ({ pos: 1, home: false, darts: 0, roundDarts: 0 }));
   const last = lastOf(g), log = [], rounds = [], holes = [], won = g.teams.map(() => 0);
+  const slots = roundOrder(g);
   let used = 0, next = null, best = null, round = 0;
-  // Calls turn(ti, darts) for every player of every team. False when the turns run out.
+  // Calls turn(ti, darts) for every player whose team is not home yet. False when the turns run out.
   const everyone = turn => {
-    for (let ti = 0; ti < T.length; ti++) for (let pi = 0; pi < g.teams[ti].players.length; pi++) {
-      if (T[ti].home) break;
+    for (const [ti, pi] of slots) {
+      if (T[ti].home) continue;
       if (used >= g.turns.length) { next = { ti, pi }; return false; }
       const e = { ti, pi, darts: [] };
       log.push(e); turn(ti, g.turns[used++], e.darts);
@@ -576,7 +583,7 @@ $("startBtn").onclick = () => {
   if (S.teams.length < MIN_TEAMS || S.teams.some(t => !t.players.length)) { toast("Mindst 2 hold med 1 spiller hver"); return; }
   S.teams.forEach((t, i) => { t.name = t.name.trim() || `Hold ${i + 1}`; t.players = t.players.map(p => p.trim()); });
   if (S.match) S.jump = false;
-  S.turns = []; cur = []; S.bull = true; newGameId(); save(); renderGame(); show("game");
+  S.turns = []; cur = []; S.bull = S.alternate = true; newGameId(); save(); renderGame(); show("game");
 };
 
 // Teams ranked, plain rows. activeTi < 0: nobody is throwing.
@@ -849,7 +856,7 @@ function renderEnd(c) {
 $("menuBtn").onclick = () => show("menu");
 $("resumeBtn").onclick = () => { renderGame(); show("game"); };
 const restart = () => { if (S.turns.length && view === "menu" && !confirm("Start forfra? Pointene nulstilles.")) return;
-  S.turns = []; cur = []; S.bull = true; newGameId(); save(); renderGame(); show("game"); };
+  S.turns = []; cur = []; S.bull = S.alternate = true; newGameId(); save(); renderGame(); show("game"); };
 $("restartBtn").onclick = restart;
 $("againBtn").onclick = restart;
 const newGame = () => { if (view === "menu" && !confirm("Nyt spil? Det nuværende spil slettes.")) return;
@@ -880,7 +887,7 @@ function newGameId() { S.gid = rid(); S.gkey = rid(24); S.sentSig = null; S.fini
 function recordGame() {
   if (!S.gid) newGameId();
   const sig = JSON.stringify([S.teams, S.roundUp, S.turns]);
-  const rules = isRundt(S) ? { mode: "rundt", jump: !!S.jump && !S.match, match: !!S.match, ...(S.bull && { bull: true }) } : { roundUp: S.roundUp !== false };
+  const rules = isRundt(S) ? { mode: "rundt", jump: !!S.jump && !S.match, match: !!S.match, ...(S.bull && { bull: true }), ...(S.alternate && { alternate: true }) } : { roundUp: S.roundUp !== false };
   if (S.sentSig !== sig) {
     S.finishedAt = S.finishedAt || new Date().toISOString();
     S.sentSig = sig; save();

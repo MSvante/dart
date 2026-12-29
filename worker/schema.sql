@@ -1,5 +1,5 @@
 -- One row per finished game. `data` is the game exactly as the app keeps it
--- (Skovhugger: { teams, roundUp, turns, finishedAt }, Jorden rundt: { mode, jump, match, teams, turns, finishedAt }); every statistic is computed from it in the app.
+-- (Skovhugger: { teams, roundUp, turns, finishedAt }, Jorden rundt: { mode, jump, match, bull, teams, turns, finishedAt }); every statistic is computed from it in the app.
 CREATE TABLE IF NOT EXISTS games (
   id          TEXT PRIMARY KEY,   -- random id made by the phone at Start
   key_hash    TEXT NOT NULL,      -- sha256 of the phone's secret key; only that phone may update the row

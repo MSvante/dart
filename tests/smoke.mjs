@@ -254,27 +254,40 @@ await test("setup: match play is only for 2 teams and turns the jump option off"
   assert.ok(await page.isDisabled("#match"));
 });
 
-await test("Jorden rundt: the round is finished after a 20, and fewest darts in it wins", async () => {
+await test("Jorden rundt: bull ends it, the round is finished, and fewest darts in it wins", async () => {
   const { page, errors, M } = await startRundt();
   assert.equal(await target(page), "1");
   assert.equal(await page.locator('#padArea [data-m="2"]').count(), 0, "no double key without the option");
   for (let i = 0; i < 6; i++) { await M(1, 1, 1); await M(1, 1, 1); }   // both have hit 18
-  await M(1, 0, 1);                                                      // Bent home with dart 3
+  await M(1, 0, 1); await M(1, 0, 1);                                    // both have hit 20
+  assert.equal(await target(page), "Bull"); assert.equal(await page.textContent("#rundt .aim"), "Bull");
+  await M(0, 1);                                                         // Bent home with dart 2
   assert.ok(await page.isVisible("#game"), "Lotte still gets her turn");
   assert.equal(await page.textContent("#roundPill"), "Sidste runde");
-  await M(1, 1);                                                         // Lotte home with dart 2: turn ends by itself
-  assert.match(await page.textContent("#winner"), /Vinder\s*Hold 2\s*20 ramt efter 20 pile/);
+  await M(1);                                                            // Lotte home with dart 1: turn ends by itself
+  assert.match(await page.textContent("#winner"), /Vinder\s*Hold 2\s*Bull ramt efter 22 pile/);
   const g = await savedGame(page);
-  assert.deepEqual([g.mode, g.jump, g.match, g.turns.length], ["rundt", false, false, 14]);
+  assert.deepEqual([g.mode, g.jump, g.match, g.bull, g.turns.length], ["rundt", false, false, true, 16]);
   assert.deepEqual(await workerPut(g), [201, g]);
   await page.click("#endUndo");
-  assert.equal(await target(page), "20", "undo gives back the dart before");
+  assert.equal(await target(page), "Bull", "undo gives back the dart before");
   await M(0, 1);
   assert.match(await page.textContent("#winner"), /Uafgjort/);
   assert.deepEqual(errors, []);
 });
 
-await test("Jorden rundt: double and triple jump 2 and 3, but never past 20", async () => {
+await test("Jorden rundt: the board shows what is done, the target and where the others are", async () => {
+  const { page, M } = await startRundt();
+  const fill = n => page.getAttribute(`#rundt [data-n="${n}"]`, "fill");
+  await M(1, 1, 1); await M(1, 0, 0);
+  assert.equal(await page.textContent("#rundt .aim"), "4");
+  assert.deepEqual([await fill(3), await fill(4), await fill(5)], ["var(--ink)", "var(--red)", "var(--hair)"]);
+  assert.equal(await page.locator("#rundt [data-n='2'] + text + .ring").count(), 1, "Hold 2 needs 2");
+  assert.equal(await page.locator("#rundt .ring").count(), 1);
+  assert.deepEqual(await page.locator("#rows .sc").allTextContents(), ["4", "2"]);
+});
+
+await test("Jorden rundt: double and triple jump 2 and 3, but never past the bull", async () => {
   const { page, M } = await startRundt([], { jump: true });
   await M(2); assert.equal(await target(page), "3");
   await M(3); assert.equal(await target(page), "6");
@@ -283,7 +296,8 @@ await test("Jorden rundt: double and triple jump 2 and 3, but never past 20", as
   await M(3); assert.equal(await target(page), "18");
   await M(1); assert.equal(await target(page), "19");
   await M(3); await M(0, 0, 0);
-  assert.equal(await target(page), "20", "T19 stops at 20");
+  assert.equal(await target(page), "Bull", "T19 stops at the bull");
+  assert.equal(await page.locator('#padArea [data-m="2"]').count(), 0, "one key for both bulls");
   await M(1); await M(0, 0, 0);
   assert.match(await page.textContent("#winner"), /Hold 1/);
   const g = await savedGame(page);
@@ -294,10 +308,10 @@ await test("Jorden rundt: teammates share a position, and nobody throws for a te
   const { page } = await fresh("rundt");
   const M = marks(page);
   await page.click('[data-rmplayer="1:1"]'); await page.click("#startBtn");
-  await M(1, 1, 0);
-  assert.match(await page.textContent("#who"), /Spiller 2/); assert.equal(await target(page), "3");
-  await M(1, 1, 1); await M(0, 0, 0);                                    // 5 hit
-  for (let i = 0; i < 2; i++) { await M(1, 1, 1); await M(1, 1, 1); await M(0, 0, 0); }   // 17 hit
+  await M(1, 1, 1);
+  assert.match(await page.textContent("#who"), /Spiller 2/); assert.equal(await target(page), "4");
+  await M(1, 1, 1); await M(0, 0, 0);                                    // 6 hit
+  for (let i = 0; i < 2; i++) { await M(1, 1, 1); await M(1, 1, 1); await M(0, 0, 0); }   // 18 hit
   await M(1, 1, 1);
   assert.match(await page.textContent("#lastMsg"), /er i mål/);
   assert.match(await page.textContent("#who"), /Hold 2/);
@@ -308,7 +322,7 @@ await test("Jorden rundt: teammates share a position, and nobody throws for a te
   assert.equal((await workerPut(await savedGame(page)))[0], 201);
 });
 
-await test("match play: fewest darts wins, equal is shared, nobody hits = again, all 20 are played", async () => {
+await test("match play: fewest darts wins, equal is shared, nobody hits = again, all 21 are played", async () => {
   const { page, errors, M } = await startRundt(["Bent", "Lotte"], { match: true });
   await M(0, 1); await M(1);                                             // 1 to Lotte
   assert.match(await page.textContent("#lastMsg"), /1 vundet af Hold 2/);
@@ -317,11 +331,13 @@ await test("match play: fewest darts wins, equal is shared, nobody hits = again,
   assert.equal(await target(page), "2"); assert.match(await page.textContent("#lastMsg"), /kast igen/);
   await M(0, 1); await M(0, 1);                                          // 2 shared
   assert.match(await page.textContent("#rundt .big"), /1 op/);
-  for (let n = 3; n <= 19; n++) { await M(1); await M(0, 0, 0); }        // decided long before 20
+  for (let n = 3; n <= 20; n++) { await M(1); await M(0, 0, 0); }        // decided long before the end
   assert.ok(await page.isVisible("#game"));
-  assert.equal(await target(page), "20");
+  assert.equal(await target(page), "Bull");
+  assert.match(await page.textContent("#roundPill"), /21 af 21/);
+  assert.equal((await page.locator("#rundt .holes span").allTextContents()).join(" ").replace(/\s+/g, " "), "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 Bull");
   await M(0, 0, 0); await M(1);
-  assert.match(await page.textContent("#winner"), /Hold 1\s*17–2 i mål · 1 delt/);
+  assert.match(await page.textContent("#winner"), /Hold 1\s*18–2 i mål · 1 delt/);
   const g = await savedGame(page);
   assert.equal(g.match, true); assert.deepEqual(await workerPut(g), [201, g]);
   assert.deepEqual(errors, []);
@@ -330,7 +346,7 @@ await test("match play: fewest darts wins, equal is shared, nobody hits = again,
 await test("history keeps the two games apart", async () => {
   const { page, errors, M } = await startRundt();
   for (let i = 0; i < 6; i++) { await M(1, 1, 1); await M(0, 0, 0); }
-  await M(1, 1); await M(1, 0, 0);
+  await M(1, 1, 1); await M(1, 0, 0);
   await savedGame(page);
   page.on("dialog", d => d.accept());
   await page.click("#endHomeBtn"); await page.click('[data-mode="skov"]');
@@ -343,15 +359,15 @@ await test("history keeps the two games apart", async () => {
   await page.waitForFunction(() => /^1 spil/.test(document.getElementById("histMeta").textContent));
   assert.match(await page.textContent("#histBody"), /halvering|Lige/);
   await page.click('[data-hmode="rundt"]');
-  assert.match(await page.textContent("#histBody .g"), /Klassisk[\s\S]*Hold 1\s*20 pile/);
+  assert.match(await page.textContent("#histBody .g"), /Klassisk[\s\S]*Hold 1\s*21 pile/);
   await page.click("#histBody .g");
-  assert.match(await page.textContent("#hgBody"), /20 ramt efter 20 pile/);
+  assert.match(await page.textContent("#hgBody"), /Bull ramt efter 21 pile/);
   await page.click('#hgBody [data-card="lotte"]');
   assert.match(await page.locator("#pBody .side").innerText(), /1 spil · 0 sejre/);
   assert.equal(await page.textContent("#pBody .big"), "5");              // 1 of 21 darts
   await page.click("#player [data-back]"); await page.click("#hgame [data-back]");
   await page.click('#histTabs [data-tab="players"]');
-  assert.match(await page.textContent("#histBody"), /20 pile\s*Hurtigst til 20/);
+  assert.match(await page.textContent("#histBody"), /21 pile\s*Hurtigst til bull/);
   assert.deepEqual(errors, []);
 });
 
@@ -360,7 +376,9 @@ await test("the Worker refuses broken Jorden rundt games and still takes Skovhug
   const base = { mode: "rundt", jump: false, match: false, teams, finishedAt };
   const race = []; for (let i = 0; i < 6; i++) race.push([1, 1, 1], [0, 0, 0]); race.push([1, 1], [0, 0, 0]);
   const st = async g => (await workerPut(g))[0];
-  assert.equal(await st({ ...base, turns: race }), 201);
+  assert.equal(await st({ ...base, turns: race }), 201, "from before the bull was added: ends on 20");
+  assert.equal(await st({ ...base, bull: true, turns: race }), 400, "bull missing");
+  assert.equal(await st({ ...base, bull: true, turns: [...race.slice(0, -2), [1, 1, 1], [0, 0, 0]] }), 201);
   assert.equal(await st({ ...base, turns: race.slice(0, -1) }), 400, "unfinished");
   assert.equal(await st({ ...base, turns: [...race, [0, 0, 0]] }), 400, "extra turn");
   assert.equal(await st({ ...base, turns: [[2, 1, 1], ...race.slice(1)] }), 400, "double without the option");
@@ -386,6 +404,31 @@ await test("a Skovhugger game started in the old version goes on in this one", a
   assert.match(await page.textContent("#who"), /Spiller 2\s*45/);
   await darts(page)(0, 0);
   assert.equal((await scores(page))[0], "60");
+  assert.deepEqual(errors, []);
+});
+
+// The first published Jorden rundt ended on 20. A game started there keeps that rule, and the next one gets the bull.
+await test("a Jorden rundt game started before the bull was added still ends on 20", async () => {
+  const page = await browser.newPage(), errors = [], M = marks(page);
+  page.on("pageerror", e => errors.push(e.message));
+  page.api = await fakeApi(page);
+  let html = execFileSync("git", ["show", "43bc687:index.html"], { cwd: root, encoding: "utf8" });
+  await page.route("http://app.test/", r => r.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("http://app.test/");
+  await page.click('[data-mode="rundt"]');
+  await page.click('[data-rmplayer="0:1"]'); await page.click('[data-rmplayer="1:1"]'); await page.click("#startBtn");
+  for (let i = 0; i < 6; i++) { await M(1, 1, 1); await M(0, 0, 0); }
+  html = readFileSync(path.join(root, "index.html"), "utf8");
+  await page.reload();
+  assert.equal(await target(page), "19");
+  await M(1, 1); await M(0, 0, 0);
+  assert.match(await page.textContent("#winner"), /Hold 1\s*20 ramt efter 20 pile/);
+  const g = await savedGame(page);
+  assert.equal(g.bull, undefined); assert.deepEqual(await workerPut(g), [201, g]);
+  await page.click("#againBtn");
+  for (let i = 0; i < 6; i++) { await M(1, 1, 1); await M(0, 0, 0); }
+  await M(1, 1);
+  assert.equal(await target(page), "Bull");
   assert.deepEqual(errors, []);
 });
 

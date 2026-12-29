@@ -22,6 +22,7 @@ Score app for two darts games, Skovhugger and Jorden rundt (`S.mode`; no mode = 
 - Turns map to rounds and players by position (`order()[i]`). Changing teams or `ROUNDS` order invalidates saved games.
 - Read turns only via `turnValue()`: three historical formats exist in users' localStorage.
 - Jorden rundt rules live twice: `replay()` in `index.html` and `rundtFinished()` in the Worker. Change both, and deploy the Worker first: it rejects unknown games with a 400, and the app then drops them from the outbox for good.
+- `g.bull` is a rule version: Jorden rundt games without it (first hours of 2026-12-29) end on 20, all others on the bull (target 21). Keep both paths, there are stored games of each kind.
 - In tests, `data-p` values must exist on the current round's pad, or the click hangs for 30s.
 - Stored games in D1 are replayed with today's `ROUNDS`: changing round order or turn format mis-scores history unless games get a format version. The Worker validates the game shape too, so update `worker/src/index.js` with any rule/limit change.
 - Only `recordGame()` writes the outbox and only `flush()` sends; keep that single path so offline games aren't lost. Tests fake the API (`fakeApi` in `tests/smoke.mjs`); never let them hit the network.

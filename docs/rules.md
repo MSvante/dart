@@ -100,13 +100,14 @@ These are common house rules that the app doesn't handle. Each would need a code
 
 - Everyone starts on 1. A hit (single, double or triple) moves the team to the next number at once, so one turn can take three numbers.
 - Teammates share one position. A team with more players throws more darts per round, so equal team sizes are fairest.
-- When a team hits 20, it stops throwing and the rest of the round is played. If more teams hit 20 in that round, the one with the fewest darts **in that round** wins. The same number is a draw.
+- After 20 comes the bull, the last target. Outer and inner count the same.
+- When a team hits the bull, it stops throwing and the rest of the round is played. If more teams hit the bull in that round, the one with the fewest darts **in that round** wins. The same number is a draw.
 
-**Option: doubles and triples jump.** A double moves 2 ahead, a triple 3 (double 1 makes 3 the next target). Nobody jumps past 20: triple 19 still leaves 20 to hit. On 20, any hit finishes.
+**Option: doubles and triples jump.** A double moves 2 ahead, a triple 3 (double 1 makes 3 the next target). Nobody jumps past the bull: double 19, triple 19 and triple 20 all make the bull the next target.
 
 **Option: match play** (exactly 2 teams, no jumps)
 
 - Both teams throw at the same target. A player's turn ends on a hit or after three darts.
 - A team's result is the dart number of its best player. The lower number wins the target, and the same number shares it.
 - If nobody hits, everybody throws at the target again.
-- All 20 targets are played, even after the lead can't be caught. Most targets won wins the game.
+- All 21 targets are played, the bull last, even after the lead can't be caught. Most targets won wins the game.

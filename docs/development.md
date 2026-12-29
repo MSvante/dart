@@ -47,9 +47,9 @@ What it checks:
 | offline | with the API down the game waits in the outbox, and is sent on the next page load |
 | history | game list, an old game's table, a player card and the player board, plus the back navigation |
 | landing and setup | picking and switching games, teams kept, which options are allowed together |
-| Jorden rundt | finishing the round, darts tie-break, draw, jumps, 20 can't be passed, shared team position, match play with shared and repeated targets, separate history |
+| Jorden rundt | finishing the round, darts tie-break, draw, jumps, the bull last and never passed, the board drawing, shared team position, match play with shared and repeated targets, separate history |
 | Worker | games played in the app are accepted by the real `worker/src/index.js`; broken ones are refused |
-| old version | a game started in the version before Jorden rundt (from git, `0796e55`) resumes in the current one |
+| old version | a game started in the version before Jorden rundt (from git, `0796e55`) resumes in the current one; a Jorden rundt game from before the bull (`43bc687`) still ends on 20 |
 
 The tests never touch the network: `fakeApi()` in `tests/smoke.mjs` answers `GET/PUT …workers.dev/games` in-process, like `worker/src/index.js`. `page.api.games` holds what was saved, and `page.api.down = true` simulates being offline.
 

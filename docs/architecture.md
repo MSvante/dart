@@ -285,12 +285,14 @@ Everything above about `ROUNDS`, `order()`, `compute()` and `turnValue()` is Sko
 | Turn | points per dart | `0` miss, `1` hit, `2` double, `3` triple (2 and 3 only with `jump`); **1–3 darts** |
 | Whose turn | position in `order()` | comes out of the replay: teams that are home are skipped, missed match targets repeat |
 | Engine | `compute(g)` | `replay(g, cur)` |
-| Screen | `renderGame()` | `renderRundt()`: `ladderHTML()` for the race, `holesHTML()` for match play |
+| Screen | `renderGame()` | `renderRundt()`: `boardSVG()` for the race, `holesHTML()` for match play |
 | Keys | `data-p` / `data-t` | `data-m`, handled by `rundtDart()` |
 | Stats | `stats()` | `rundtStats()`; both build on `people()` (games, wins, streaks, teammates) |
-| Stored game | `{ teams, roundUp, turns, finishedAt }` | `{ mode, jump, match, teams, turns, finishedAt }` |
+| Stored game | `{ teams, roundUp, turns, finishedAt }` | `{ mode, jump, match, bull, teams, turns, finishedAt }` |
 
 `replay()` returns `T` (position, home, darts per team), `log` (every turn, with the number each dart aimed at), `rounds` or `holes`, `totals`, `top` (winners), `target`, `next` and `finished`.
+
+Targets are 1–20 and then the bull, which is target `21` (`BULL`, shown through `tname()`). **`g.bull` is the rule version:** every new game gets `bull: true`; games from the first hours of Jorden rundt (2026-12-29) don't have it and end on 20. `lastOf(g)` gives the last target, so old games and games in progress keep the rules they were played with. The darts record only counts games with the bull.
 
 The Worker has its own short copy of these rules in `rundtFinished()`, which only accepts a game that ends exactly with its last turn. **Change both together.** The smoke tests send games played in the app through the real Worker code to catch a mismatch.
 

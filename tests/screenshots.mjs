@@ -8,6 +8,8 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const out = f => path.join(root, "docs", "img", f);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+// Never the real history: the games played here would be stored in it.
+await page.route(/workers\.dev/, r => r.fulfill({ headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, PUT", "Access-Control-Allow-Headers": "Content-Type" }, json: { games: [] } }));
 await page.goto(pathToFileURL(path.join(root, "index.html")).href);
 await page.evaluate(() => localStorage.clear());
 await page.reload();

@@ -24,14 +24,14 @@ The full rules, with edge cases and a worked example, are in [docs/rules.md](doc
 
 ## Jorden rundt in 30 seconds
 
-- Hit 1, then 2, then 3, up to 20. A hit moves you on at once, also in the middle of a turn. Teammates share a position.
-- The first team to hit 20 wins. The round is finished first; if more teams get there, fewest darts in that round wins.
+- Hit 1, then 2, then 3, up to 20, and finish on the bull (outer or inner). A hit moves you on at once, also in the middle of a turn. Teammates share a position.
+- The first team to hit the bull wins. The round is finished first; if more teams get there, fewest darts in that round wins.
 - Option: a double moves you 2 ahead and a triple 3. Off by default.
-- Option: **match play**, for 2 teams. Both aim at the same target, and the fewest darts wins it. All 20 targets are played. Off by default.
+- Option: **match play**, for 2 teams. Both aim at the same target, and the fewest darts wins it. All 21 targets are played. Off by default.
 
 <p>
   <img src="docs/img/home.png" width="190" alt="Landing page with the two games">
-  <img src="docs/img/rundt.png" width="190" alt="Jorden rundt: two teams climbing towards 20">
+  <img src="docs/img/rundt.png" width="190" alt="Jorden rundt: the board shows what is hit and what is next">
   <img src="docs/img/rundt-match.png" width="190" alt="Jorden rundt as match play">
 </p>
 

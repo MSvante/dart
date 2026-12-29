@@ -13,6 +13,8 @@ await page.evaluate(() => localStorage.clear());
 await page.reload();
 const D = async (...vs) => { for (const v of vs) await page.click(`#padArea [data-p="${v}"]`); };
 
+await page.screenshot({ path: out("home.png") });
+await page.click('[data-mode="skov"]');
 await page.fill('[data-team="0"]', "Brænde-Bent");
 await page.fill('[data-player="0:0"]', "Mathias"); await page.fill('[data-player="0:1"]', "Anne Sofie");
 await page.fill('[data-team="1"]', "Øksen");
@@ -41,5 +43,22 @@ const step = async () => {
 };
 while (await page.isVisible("#game")) await step();
 await page.screenshot({ path: out("end.png"), fullPage: true });
+
+// Jorden rundt: a race, then match play
+const M = async (...ms) => { for (const m of ms) await page.click(`#padArea [data-m="${m}"]`); };
+page.on("dialog", d => d.accept());
+await page.click("#endHomeBtn"); await page.click('[data-mode="rundt"]');
+await page.click('[data-rmplayer="0:1"]'); await page.click('[data-rmplayer="1:1"]');
+await page.check("#jump");
+await page.screenshot({ path: out("rundt-setup.png") });
+await page.click("#startBtn");
+await M(1, 2, 0); await M(1, 0, 1); await M(3, 1, 0); await M(1, 1, 0); await M(1, 0, 2); await M(2, 1, 1); await M(1, 0, 1); await M(0, 1, 1); await M(1);
+await page.screenshot({ path: out("rundt.png") });
+await page.click("#menuBtn"); await page.click("#newBtn");
+await page.check("#match"); await page.click("#startBtn");
+for (const [a, b] of [[1, 2], [3, 1], [2, 0], [2, 2], [1, 3], [1, 0], [0, 2], [1, 1], [2, 3], [3, 2], [1, 1], [2, 0], [0, 1]])
+  for (const k of [a, b]) await M(...(k ? [...Array(k - 1).fill(0), 1] : [0, 0, 0]));
+await M(0);
+await page.screenshot({ path: out("rundt-match.png") });
 await browser.close();
-console.log("wrote docs/img/{setup,game,chop,double,end}.png");
+console.log("wrote docs/img/{home,setup,game,chop,double,end,rundt-setup,rundt,rundt-match}.png");

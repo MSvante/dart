@@ -1,8 +1,10 @@
-# Skovhugger
+# Dart
 
-A score app for the Danish darts game *Skovhugger*. The game is a team version of "halve-it": everyone aims at the same target, and a team that misses the whole round has its score cut in half.
+A score app for two darts games: *Skovhugger* and *Jorden rundt* (around the clock). You pick the game on the first screen.
 
-**Play it here: https://msvante.github.io/skovhugger/** (built for a phone held at the dartboard, in Danish.)
+Skovhugger is a team version of "halve-it": everyone aims at the same target, and a team that misses the whole round has its score cut in half.
+
+**Play it here: https://msvante.github.io/dart/** (built for a phone held at the dartboard, in Danish.)
 
 <p>
   <img src="docs/img/setup.png" width="190" alt="Setup screen with two teams side by side">
@@ -10,7 +12,7 @@ A score app for the Danish darts game *Skovhugger*. The game is a team version o
   <img src="docs/img/chop.png" width="190" alt="A team's score being chopped in half">
 </p>
 
-## The game in 30 seconds
+## Skovhugger in 30 seconds
 
 - 2–4 teams, each with 1–4 players.
 - There are 10 rounds, played in this order: **15 · 16 · double · 17 · 18 · triple · 19 · 20 · 41 · bull**.
@@ -20,9 +22,22 @@ A score app for the Danish darts game *Skovhugger*. The game is a team version o
 
 The full rules, with edge cases and a worked example, are in [docs/rules.md](docs/rules.md).
 
+## Jorden rundt in 30 seconds
+
+- Hit 1, then 2, then 3, up to 20. A hit moves you on at once, also in the middle of a turn. Teammates share a position.
+- The first team to hit 20 wins. The round is finished first; if more teams get there, fewest darts in that round wins.
+- Option: a double moves you 2 ahead and a triple 3. Off by default.
+- Option: **match play**, for 2 teams. Both aim at the same target, and the fewest darts wins it. All 20 targets are played. Off by default.
+
+<p>
+  <img src="docs/img/home.png" width="190" alt="Landing page with the two games">
+  <img src="docs/img/rundt.png" width="190" alt="Jorden rundt: two teams climbing towards 20">
+  <img src="docs/img/rundt-match.png" width="190" alt="Jorden rundt as match play">
+</p>
+
 ## Using the app
 
-1. **Setup.** Name the teams and players. Tap the dashed **+** column to add a team. Tap **Start spil**.
+1. **Setup.** Pick a game. **‹ Vælg spil** takes you back to pick the other one. Name the teams and players. Tap the dashed **+** column to add a team. Tap **Start spil**.
 2. **Throw.** Every dart is one tap: **Miss**, or the value it scored (e.g. `17 · 34 · 51`). The green dot shows which dart you're on. After the third dart, the app moves to the next player.
 3. **Fix mistakes.** The ↺ button in the top right undoes one dart at a time. It can step back into the previous player's turn.
 4. **Halving.** When a team misses a whole round, its old score is shown being chopped in two, and the new score appears in red.

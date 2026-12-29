@@ -89,3 +89,24 @@ These are common house rules that the app doesn't handle. Each would need a code
 - 41 counting only with three scoring darts, or "41 or more".
 - Bull counting in the triple round.
 - Handicaps, or evening out teams of different sizes.
+
+---
+
+# Rules: Jorden rundt
+
+2–4 teams of 1–4 players. Every player throws three darts per turn. All players of a team throw, then the next team.
+
+**Race (default)**
+
+- Everyone starts on 1. A hit (single, double or triple) moves the team to the next number at once, so one turn can take three numbers.
+- Teammates share one position. A team with more players throws more darts per round, so equal team sizes are fairest.
+- When a team hits 20, it stops throwing and the rest of the round is played. If more teams hit 20 in that round, the one with the fewest darts **in that round** wins. The same number is a draw.
+
+**Option: doubles and triples jump.** A double moves 2 ahead, a triple 3 (double 1 makes 3 the next target). Nobody jumps past 20: triple 19 still leaves 20 to hit. On 20, any hit finishes.
+
+**Option: match play** (exactly 2 teams, no jumps)
+
+- Both teams throw at the same target. A player's turn ends on a hit or after three darts.
+- A team's result is the dart number of its best player. The lower number wins the target, and the same number shares it.
+- If nobody hits, everybody throws at the target again.
+- All 20 targets are played, even after the lead can't be caught. Most targets won wins the game.

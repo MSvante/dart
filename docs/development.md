@@ -46,6 +46,10 @@ What it checks:
 | saved once | a finished game is PUT once, not again on reload; after undo + finishing again it is PUT under the same id |
 | offline | with the API down the game waits in the outbox, and is sent on the next page load |
 | history | game list, an old game's table, a player card and the player board, plus the back navigation |
+| landing and setup | picking and switching games, teams kept, which options are allowed together |
+| Jorden rundt | finishing the round, darts tie-break, draw, jumps, 20 can't be passed, shared team position, match play with shared and repeated targets, separate history |
+| Worker | games played in the app are accepted by the real `worker/src/index.js`; broken ones are refused |
+| old version | a game started in the version before Jorden rundt (from git, `0796e55`) resumes in the current one |
 
 The tests never touch the network: `fakeApi()` in `tests/smoke.mjs` answers `GET/PUT …workers.dev/games` in-process, like `worker/src/index.js`. `page.api.games` holds what was saved, and `page.api.down = true` simulates being offline.
 
@@ -58,20 +62,20 @@ Every test also fails on any uncaught page error. Run `npm test` after every cha
 `docs/img/*.png` are generated, not hand-made:
 
 ```bash
-npm run shots          # writes docs/img/{setup,game,chop,double,end}.png (390×844 @2x)
+npm run shots          # writes docs/img/{home,setup,game,chop,double,end,rundt-setup,rundt,rundt-match}.png (390×844 @2x)
 ```
 
 Re-run this after visible UI changes, so the README and user guide stay true.
 
 ## Deploying
 
-GitHub Pages serves `index.html` from the root of `main` in the public repo `MSvante/skovhugger`. There is no Actions workflow; Pages builds on every push.
+GitHub Pages serves `index.html` from the root of `main` in the public repo `MSvante/dart`. There is no Actions workflow; Pages builds on every push.
 
 ```bash
 git push origin main
 # about a minute later:
-gh api repos/MSvante/skovhugger/pages/builds/latest --jq '.status + " " + .commit[0:7]'
-#   -> "built <sha>" means it is live at https://msvante.github.io/skovhugger/
+gh api repos/MSvante/dart/pages/builds/latest --jq '.status + " " + .commit[0:7]'
+#   -> "built <sha>" means it is live at https://msvante.github.io/dart/
 ```
 
 The repo also contains `docs/`, `tests/`, `worker/` and `package.json`. Pages publishes them as static files, which is harmless. `node_modules/` is git-ignored.

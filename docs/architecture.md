@@ -1,6 +1,6 @@
 # Architecture
 
-The app is in [`index.html`](../index.html), about 860 lines. The only other code is the small game-history backend in [`worker/`](../worker) (see [History](#history-the-cloud-part)). This document maps that file: what each part does, the data model, and the rules the code relies on. Line numbers are left out on purpose because they drift. Search for the names given here instead.
+The app is in [`index.html`](../index.html), about 1200 lines. The only other code is the small game-history backend in [`worker/`](../worker) (see [History](#history-the-cloud-part)). This document maps that file: what each part does, the data model, and the rules the code relies on. Line numbers are left out on purpose because they drift. Search for the names given here instead.
 
 ## File layout
 
@@ -11,6 +11,7 @@ index.html
 │   ├── favicon: inline SVG, an "S" with a red slash
 │   └── <style>        all CSS: design tokens, setup, game, chop animation, table, end
 ├── <body><main>
+│   ├── <section id="home">    landing page: pick Skovhugger or Jorden rundt
 │   ├── <section id="setup">   team columns, rounding toggle, Start, rules strip + list
 │   ├── <section id="game">    topbar, round strip, hero (score + chop), standings, pad, table
 │   ├── <section id="menu">    resume / restart / new
@@ -48,7 +49,7 @@ There are four module-level variables:
 | `S` | object | The persistent game, shape below |
 | `cur` | `number[]` | Points of the darts already entered in the **current, unfinished** turn (0–2 entries) |
 | `justDone` | boolean | Set by `endTurn()`. Tells the next render to play the chop animation if that turn caused a halving. Cleared right after. |
-| `view` | string | Which section is visible: `setup`, `game`, `menu` or `end` |
+| `view` | string | Which section is visible: `home`, `setup`, `game`, `menu`, `end`, `history`, `hgame` or `player` |
 
 ### `S`, the saved game
 
@@ -104,7 +105,7 @@ At the bottom of the script:
 
 1. Repair the loaded teams: pad to `MIN_TEAMS`, and give every empty team one player.
 2. Sync the rounding checkbox with `S.roundUp`.
-3. If `S.turns` is set, render the game, which switches itself to the end screen if the game is finished. Otherwise, show setup.
+3. If `S.turns` is set, render the game, which switches itself to the end screen if the game is finished. Otherwise, show the landing page.
 4. `flush()` sends any games still in the outbox, and `loadHistory()` fetches the history in the background to fill the name suggestions.
 
 ## The scoring engine
@@ -272,6 +273,26 @@ Name suggestions at setup (`refreshNames()`) come from the same data, so typing 
 - Layout: `main` is at most 600px wide and centred. `.setupscreen` and `.play` are full-height flex columns (`min-height: calc(100svh - safe areas)`), with the bottom block pushed down by `margin-top: auto`. That puts Start and the keypad in the thumb zone on any phone height.
 - Safe areas: `body` padding uses `env(safe-area-inset-*)`.
 - The chop is pure CSS: two copies of the number clipped by complementary `clip-path` polygons, plus a red bar. Three keyframes: `slash`, `fall`, `fade`.
+
+## Two games in one page
+
+`S.mode` picks the game: `"rundt"` is Jorden rundt. `"skov"` **or no mode at all** is Skovhugger, because saves and stored games from before 2026-12-29 have no such field. Test with `isRundt(g)`. The landing page (`#home`) sets it; the teams are shared between the games. Elements with `data-for="skov|rundt"` on the setup screen show for one game only.
+
+Everything above about `ROUNDS`, `order()`, `compute()` and `turnValue()` is Skovhugger only. Jorden rundt has its own path:
+
+| | Skovhugger | Jorden rundt |
+|---|---|---|
+| Turn | points per dart | `0` miss, `1` hit, `2` double, `3` triple (2 and 3 only with `jump`); **1–3 darts** |
+| Whose turn | position in `order()` | comes out of the replay: teams that are home are skipped, missed match targets repeat |
+| Engine | `compute(g)` | `replay(g, cur)` |
+| Screen | `renderGame()` | `renderRundt()`: `ladderHTML()` for the race, `holesHTML()` for match play |
+| Keys | `data-p` / `data-t` | `data-m`, handled by `rundtDart()` |
+| Stats | `stats()` | `rundtStats()`; both build on `people()` (games, wins, streaks, teammates) |
+| Stored game | `{ teams, roundUp, turns, finishedAt }` | `{ mode, jump, match, teams, turns, finishedAt }` |
+
+`replay()` returns `T` (position, home, darts per team), `log` (every turn, with the number each dart aimed at), `rounds` or `holes`, `totals`, `top` (winners), `target`, `next` and `finished`.
+
+The Worker has its own short copy of these rules in `rundtFinished()`, which only accepts a game that ends exactly with its last turn. **Change both together.** The smoke tests send games played in the app through the real Worker code to catch a mismatch.
 
 ## Invariants: don't break these
 

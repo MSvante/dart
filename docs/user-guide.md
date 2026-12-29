@@ -2,7 +2,7 @@
 
 The app is in Danish. This guide gives each Danish label, then what it does. The rules themselves are in [rules.md](rules.md).
 
-**Open it:** https://msvante.github.io/skovhugger/
+**Open it:** https://msvante.github.io/dart/
 
 **Tip:** on iPhone, tap Share → *Add to Home Screen* (*Føj til hjemmeskærm*). This gives the app an icon, but it still runs in the browser and needs the page to be loaded once while online (see [Known limits](#known-limits)).
 
@@ -12,7 +12,11 @@ The app is in Danish. This guide gives each Danish label, then what it does. The
 
 <img src="img/setup.png" width="260" alt="Setup screen">
 
-The first thing you see when no game is running.
+The first screen shows the two games. Tap one to get its setup screen; **‹ Vælg spil** goes back.
+
+<img src="img/home.png" width="260" alt="Landing page">
+
+The table describes Skovhugger. Jorden rundt has the same team columns and [its own options](#jorden-rundt).
 
 | Element | What it does |
 |---|---|
@@ -99,7 +103,21 @@ Team and player names can only be changed on the setup screen, not during a game
 
 The same round-by-round table is also available during the game: scroll down below the keys. A cell for a round that is under way shows `+N indtil nu` (N points so far).
 
+**Skift spil** in the menu and on the end screen goes back to the first screen to pick the other game. From the menu it asks first, because it ends the game in progress. The teams are kept.
+
+## Jorden rundt
+
+<img src="img/rundt.png" width="260" alt="Jorden rundt"> <img src="img/rundt-match.png" width="260" alt="Match play">
+
+- **Options at setup**, both off by default: *Dobbelt rykker 2 frem, tripel 3*, and *Matchplay* (2 teams only; it turns the double/triple option off).
+- **Race:** each team climbs its own column. The red number is what the throwing team must hit now. Tap **Miss** or the number. With the double/triple option there are also `D` and `T` keys.
+- **Sidste runde** at the top means a team has hit 20 and the others are finishing the round.
+- **Match play:** a black block above a number is a target won by the first team, below it by the second. A thin grey line on both sides is a shared target. **2 op** means two targets ahead. A hit ends the turn, because only the number of darts counts.
+- Undo works as in Skovhugger, one dart at a time.
+
 ## 6. Historik
+
+The two games have separate lists and stats: pick **Skovhugger** or **Jorden rundt** at the top. For Jorden rundt the player card shows the hit rate per number, and the record is the fewest darts to 20 in a race without jumps.
 
 Open it from **Historik ›** on the setup screen, from the menu or from the end screen. It holds every finished game from every phone.
 

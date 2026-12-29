@@ -70,6 +70,7 @@ All on 2026-12-25, in order. Commits are in `main`.
 | 8 | Always show the throwing team's score, plus its gap to the lead (`969daa8`) | User request |
 | 9 | Setup redesign (`199f3b4`): side-by-side team columns, dashed add-team column, Start at the bottom, rules as the round strip plus a list | User: "do something about the landing page + the teams page" → "just the setup" |
 | 10 | Game history in the cloud: three mockups (**Logbogen** game list, **Tavlen** player board, **Spillerkortet** player card), all three built as one feature. Backend: Cloudflare Worker + D1 | User: "store historical games", with stats across all games from any phone. Supabase was ruled out (both free project slots in use); Cloudflare chosen over a NUC-hosted PocketBase |
+| 11 | Jorden rundt and a landing page (2026-12-29). Three mockups for the race: **Baner** (big target, one bar per team), **Skiven** (the board as a map) and **Stigen** (teams climbing one ladder) | User picked Stigen. Match play uses a golf-style strip with wins above and below the numbers. On the landing page each game has its own drawing: a chopped score and a staircase |
 
 Rejected along the way:
 

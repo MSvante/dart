@@ -1,4 +1,4 @@
-// Skovhugger game store: a Cloudflare Worker in front of one D1 table (see ../schema.sql).
+// Dart game store (Skovhugger and Jorden rundt): a Cloudflare Worker in front of one D1 table (see ../schema.sql).
 //
 //   GET /games       -> { games: [{ id, finishedAt, game }] }, newest first
 //   PUT /games/:id   <- { key, game }   create the game, or replace it if `key` matches the one it was created with
@@ -7,7 +7,7 @@
 // can change that game later (e.g. after "Fortryd sidste pil" on the end screen). Nothing can be deleted
 // through the API. Every game is checked against the app's shape before it is stored.
 
-const ROUNDS = 10, MIN_TEAMS = 2, MAX_TEAMS = 4, MAX_PLAYERS = 4, MAX_NAME = 40, MAX_BODY = 32 * 1024;
+const ROUNDS = 10, LAST = 20, MIN_TEAMS = 2, MAX_TEAMS = 4, MAX_PLAYERS = 4, MAX_NAME = 40, MAX_BODY = 32 * 1024;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -35,6 +35,39 @@ function validTurn(t) {
     : d && typeof d === "object" && isInt(d.n, 0, 25) && isInt(d.m, 1, 3));
 }
 
+// Jorden rundt: darts are 0-3 and who throws next depends on the hits, so the game is replayed to see that it
+// ends exactly with the last turn. Same rules as replay() in ../../index.html.
+function rundtFinished({ teams, turns, jump, match }) {
+  let i = 0;
+  const home = teams.map(() => false), pos = teams.map(() => 1);
+  const okTurn = t => Array.isArray(t) && t.length >= 1 && t.length <= 3 && t.every(d => isInt(d, 0, jump ? 3 : 1));
+  // every player of every team throws once; false on a missing or impossible turn
+  const round = play => teams.every((t, ti) => t.players.every(() => home[ti] || (okTurn(turns[i]) && play(ti, turns[i++]))));
+  if (match) {
+    for (let n = 1; n <= LAST;) {
+      let hit = false;
+      if (!round((ti, t) => {
+        const at = t.findIndex(d => d);
+        if (at >= 0) hit = true;
+        return at < 0 ? t.length === 3 : at === t.length - 1;   // a hit ends the turn
+      })) return false;
+      if (hit) n++;
+    }
+  } else {
+    while (!home.includes(true)) {
+      if (!round((ti, t) => {
+        for (const d of t) {
+          if (home[ti]) return false;                           // darts after hitting 20
+          if (!d) continue;
+          if (pos[ti] === LAST) home[ti] = true; else pos[ti] = Math.min(LAST, pos[ti] + d);
+        }
+        return home[ti] || t.length === 3;
+      })) return false;
+    }
+  }
+  return i === turns.length;
+}
+
 // Returns a clean copy with only the known fields, or a string saying what is wrong.
 function cleanGame(g) {
   if (!g || typeof g !== "object") return "game missing";
@@ -44,17 +77,20 @@ function cleanGame(g) {
     if (!t || !isName(t.name) || !Array.isArray(t.players) || t.players.length < 1 || t.players.length > MAX_PLAYERS
       || !t.players.every(isName)) return "bad team";
   }
+  const when = new Date(finishedAt);
+  if (typeof finishedAt !== "string" || isNaN(when) || when > Date.now() + 864e5) return "bad finishedAt";
+  const common = { teams: teams.map(t => ({ name: t.name, players: [...t.players] })), turns, finishedAt: when.toISOString() };
+  if (g.mode === "rundt") {
+    const match = g.match === true, jump = g.jump === true;
+    if (match && (teams.length !== 2 || jump)) return "bad rules";
+    if (!Array.isArray(turns) || !rundtFinished({ teams, turns, jump, match })) return "game not finished";
+    return { mode: "rundt", jump, match, ...common };
+  }
+  if (g.mode !== undefined && g.mode !== "skov") return "unknown game";
   const players = teams.reduce((n, t) => n + t.players.length, 0);
   if (!Array.isArray(turns) || turns.length !== ROUNDS * players) return "game not finished";
   if (!turns.every(validTurn)) return "bad turn";
-  const when = new Date(finishedAt);
-  if (typeof finishedAt !== "string" || isNaN(when) || when > Date.now() + 864e5) return "bad finishedAt";
-  return {
-    teams: teams.map(t => ({ name: t.name, players: [...t.players] })),
-    roundUp: roundUp !== false,
-    turns,
-    finishedAt: when.toISOString(),
-  };
+  return { roundUp: roundUp !== false, ...common };
 }
 
 export default {
